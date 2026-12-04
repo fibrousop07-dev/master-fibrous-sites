@@ -14,6 +14,7 @@ Lock these before any styling. Record them in `DESIGN.md` as tokens.
 - Set a 12-column grid with fixed gutters (a token, such as `--gutter`). Use asymmetric compositions on purpose. Don't default to three centred cards.
 - Keep one fixed or sticky nav that stays readable over every section it crosses. Use a solid or blurred backing, or swap the colour on scroll. Don't let it become transparent over busy imagery.
 - Mobile is a single column with full-width primary buttons. Every tap target is at least 44px.
+- Give flex and grid children that hold text `min-width: 0`, and never set `white-space: nowrap` on display headings. Otherwise long words stretch the column past the viewport on mobile.
 
 **Typography**
 - Use the approved project fonts first. If none are set yet, choose one display and one text face and record why. Don't use Inter, Roboto or the system UI font as the display face.
@@ -147,7 +148,19 @@ SplitText.create(el, {
 
 A section is not finished until this passes. It runs alongside the existing Step 6 hard gate, `audit_artifact.py`, `QUALITY_EVIDENCE.json` and `validate_run.py`, and does not replace them. When the project approves work section by section, gate only the section under review, then show it to the owner and wait for approval.
 
-Use a local browser: the built-in browser pane via `preview_start`, or headless Playwright (`playwright-cli` or `webapp-testing`). Run against the production build or the dev server.
+Run the bundled checker first, then look at the screenshots yourself:
+
+```bash
+npm i -D playwright && npx playwright install chromium   # once per project
+node "<skill-dir>/scripts/finish_gate.mjs" http://localhost:5173/ http://localhost:5173/about   --wrap=".wrap" --nav="nav" --section="section" --tokens="--color-ink,--color-paper,--color-accent" --out=evidence
+```
+
+It runs checks 1–6 at every viewport for every route, saves the screenshots, and exits 0 for `GATE: PASS`, 1 for `GATE: OPEN` or 2 for `GATE: ERROR`.
+- `--wrap` must be the full-width content container of each section, not a left column inside a split layout. A site with no shared wrapper is already a Phase 1 deviation.
+- Start any backend the page calls first, otherwise its API errors count as failures.
+- A canvas that is meant to stay live on mobile needs `data-allow-mobile`.
+
+The script can't judge taste, the dispose check (7) or pinned-section jumps. Do those yourself in the built-in browser pane (`preview_start`) or with Playwright.
 
 **Viewports:** 1440×900, 820×1180 and 390×844. Also check 320px for overflow only.
 
@@ -155,7 +168,7 @@ Use a local browser: the built-in browser pane via `preview_start`, or headless 
 1. **Margin symmetry.** Measure the left and right content edges with `getBoundingClientRect` on the wrap and the first text block. They must match within 1px of the gutter token. No horizontal scroll: `document.documentElement.scrollWidth <= innerWidth`.
 2. **Nav readability on scroll.** Take screenshots with the nav over the hero, over the lightest section and over the darkest section. Its text contrast must be at least 4.5:1 in every state. The menu must open and close by keyboard at 390px.
 3. **No unstyled or broken sections.** No raw default fonts, no missing CSS, no zero-height sections, no broken or 404 images or fonts (`read_network_requests`), and no console errors.
-4. **No clipped text.** For headings, buttons and nav items, `scrollWidth > clientWidth` or `scrollHeight > clientHeight` means a failure, unless the element is an intentional truncation with a tooltip. Check SplitText masks after the animation completes.
+4. **No clipped text.** For headings, buttons and nav items, it is a failure if an element that clips (`overflow` is not `visible`) has `scrollWidth > clientWidth` or `scrollHeight > clientHeight`, or if the element's `getBoundingClientRect()` extends past the viewport (`right > innerWidth` or `left < 0`). Don't flag unclipped elements on scroll size alone: tight display line-heights let descenders spill a few pixels harmlessly. The bounding-box test catches text that overflows by stretching its parent, such as a `nowrap` heading inside a flex item, which the scroll-size test misses. Intentional truncation with a tooltip is the only exception. Check SplitText masks after the animation completes.
 5. **Consistent theme tokens across routes.** Read the computed `--color-*`, font-family, base font size and wrap width on each route, and diff them. They should be identical unless a route themes itself on purpose and records that in `DESIGN.md`. Grep the source for stray hex values or Tailwind colour classes outside the token files.
 6. **Motion checks.** With reduced motion emulated, every section must reach a readable static state. Scroll through every pinned section once to check for jumps, overlaps and leftover pin spacers.
 7. **3D checks**, where present: the DPR cap is in effect, the fallback poster shows at 390px, and the heap and context count don't grow after a route change and back.
