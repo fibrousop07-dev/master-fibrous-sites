@@ -1,6 +1,6 @@
-# Five-phase craft layer (fibrous-sites)
+# Five-phase craft layer (master-fibrous-sites)
 
-Applies to every build and revision stage of `fibrous-sites`. It sits under the plain-language workflow and the Design quality contract in SKILL.md and decides **how** the site is built. Precedence when rules collide: owner and project instructions (AGENTS.md or CLAUDE.md, the approved palette and fonts, any approval workflow) > the Aesthetic Anchor > this file > the companion skills (`design-taste-frontend`, `impeccable`, `gsap-*`, `threejs-*`). Sources: tasteskill.dev and Leonxlnx/taste-skill (2.5.x), 21st.dev/mcp, gsap.com docs v3.15, threeui.com. Re-check vendor docs when you install, because these tools change quickly.
+Applies to every build and revision stage of `master-fibrous-sites`. It sits under the plain-language workflow and the Design quality contract in SKILL.md and decides **how** the site is built. Precedence when rules collide: owner and project instructions (AGENTS.md or CLAUDE.md, the approved palette and fonts, any approval workflow) > the Aesthetic Anchor > this file > the companion skills (`design-taste-frontend`, `impeccable`, `gsap-*`, `threejs-*`). Sources: tasteskill.dev and Leonxlnx/taste-skill (2.5.x), 21st.dev/mcp, gsap.com docs v3.15, threeui.com. Re-check vendor docs when you install, because these tools change quickly.
 
 ---
 
@@ -17,7 +17,7 @@ Lock these before any styling. Record them in `DESIGN.md` as tokens.
 - Give flex and grid children that hold text `min-width: 0`, and never set `white-space: nowrap` on display headings. Otherwise long words stretch the column past the viewport on mobile.
 
 **Typography**
-- Use the approved project fonts first. If none are set yet, choose one display and one text face and record why. Don't use Inter, Roboto or the system UI font as the display face.
+- Use the approved project fonts first. If none are set yet, choose one display and one text face and record why. Don't use Inter, Roboto or the system UI font as the display face. A named serif or system stack chosen on purpose (for example `"Iowan Old Style", Palatino, Georgia, serif`) and recorded in `DESIGN.md` counts as deliberate; self-host webfonts or use a CDN the gate can load without failed requests.
 - Use a fluid type scale with `clamp()`, at most 5 or 6 steps. Keep body text at 16–18px minimum, measure 60–75ch, and display line-height 0.95–1.1.
 - Headings name the thing. Buttons are a verb plus an object. Use at most two hero actions.
 
@@ -99,7 +99,8 @@ export function Chapter() {
 ```
 
 **Rules**
-- Always use `useGSAP()` with `scope`, never a bare `useEffect`. Wrap event-driven tweens in `contextSafe`. Vanilla code uses `gsap.context()` and calls `ctx.revert()` on teardown, or `ScrollTrigger.killAll()` on route change.
+- Always use `useGSAP()` with `scope`, never a bare `useEffect`. Wrap event-driven tweens in `contextSafe`. Vanilla code uses `gsap.context()` and calls `ctx.revert()` on teardown, or `ScrollTrigger.killAll()` on client-side route change.
+- **Static multi-page sites (plain HTML/JS):** load GSAP once per page (vendor it locally so it works offline, or use a CDN and keep the reduced-motion end state visible without JS), wrap setup in `gsap.matchMedia()` with a `(prefers-reduced-motion: no-preference)` branch, and let full page loads handle teardown. No React patterns needed.
 - Use `gsap.matchMedia()` for breakpoints and reduced motion. Don't use the deprecated `ScrollTrigger.matchMedia`.
 - Scrub with a number (`scrub: 0.5`–`1`) for smoothing. Use `true` only for direct 1:1 coupling.
 - Pinning: pin a wrapper, not the element you animate. Use `anticipatePin: 1`. Add `invalidateOnRefresh: true` when the values depend on the viewport. Call `ScrollTrigger.refresh()` after fonts, images or async content change the layout. Create triggers in page order, or set `refreshPriority`.
@@ -146,7 +147,7 @@ SplitText.create(el, {
 
 ## Phase 5: Mandatory visual finish gate
 
-A section is not finished until this passes. It runs alongside the existing Step 6 hard gate, `audit_artifact.py`, `QUALITY_EVIDENCE.json` and `validate_run.py`, and does not replace them. When the project approves work section by section, gate only the section under review, then show it to the owner and wait for approval.
+A section is not finished until this passes. At Studio and above it runs alongside the Step 6 hard gate, `audit_artifact.py`, `QUALITY_EVIDENCE.json` and `validate_run.py`. At Starter it is the whole gate. When the project approves work section by section, gate only the section under review, then show it to the owner and wait for approval.
 
 Run the bundled checker first, then look at the screenshots yourself:
 
@@ -178,8 +179,8 @@ The script can't judge taste, the dispose check (7) or pinned-section jumps. Do 
 2. **Nav readability on scroll.** Take screenshots with the nav over the hero, over the lightest section and over the darkest section. Its text contrast must be at least 4.5:1 in every state. The menu must open and close by keyboard at 390px.
 3. **No unstyled or broken sections.** No raw default fonts, no missing CSS, no zero-height sections, no broken or 404 images or fonts (`read_network_requests`), and no console errors.
 4. **No clipped text.** For headings, buttons and nav items, it is a failure if an element that clips (`overflow` is not `visible`) has `scrollWidth > clientWidth` or `scrollHeight > clientHeight`, or if the element's `getBoundingClientRect()` extends past the viewport (`right > innerWidth` or `left < 0`). Don't flag unclipped elements on scroll size alone: tight display line-heights let descenders spill a few pixels harmlessly. The bounding-box test catches text that overflows by stretching its parent, such as a `nowrap` heading inside a flex item, which the scroll-size test misses. Intentional truncation with a tooltip is the only exception. Check SplitText masks after the animation completes.
-5. **Consistent theme tokens across routes.** Read the computed `--color-*`, font-family, base font size and wrap width on each route, and diff them. They should be identical unless a route themes itself on purpose and records that in `DESIGN.md`. Grep the source for stray hex values or Tailwind colour classes outside the token files.
+5. **Consistent theme tokens across routes.** Read the computed `--color-*`, font-family, base font size and wrap width on each route, and diff them. They should be identical unless a route themes itself on purpose and records that in `DESIGN.md`. Grep the source for stray hex values or Tailwind colour classes outside the token files. Exception: hex fills inside drawn SVG art are allowed when they match a token value listed in `DESIGN.md`.
 6. **Motion checks.** With reduced motion emulated, every section must reach a readable static state. Scroll through every pinned section once to check for jumps, overlaps and leftover pin spacers.
 7. **3D checks**, where present: the DPR cap is in effect, the fallback poster shows at 390px, and the heap and context count don't grow after a route change and back.
 
-**Evidence:** save the screenshots as `evidence/<route>-<viewport>.png` and add one `browserChecks` entry per viewport in `QUALITY_EVIDENCE.json`. Allow at most three fix rounds. The verdict is `GATE: PASS`, or `GATE: OPEN` with the remaining issues listed. A check that did not run is reported as not run, never as passed.
+**Evidence:** `finish_gate.mjs` writes `<out>/<page-slug>-<viewport>.png` (for example `index-html-390.png`) for 1440, 820, 390 and 320, plus `<page-slug>-reduced.png`. Studio and above also add one `browserChecks` entry per viewport in `QUALITY_EVIDENCE.json`. Allow at most three fix rounds. The verdict is `GATE: PASS`, or `GATE: OPEN` with the remaining issues listed. A check that did not run is reported as not run, never as passed.

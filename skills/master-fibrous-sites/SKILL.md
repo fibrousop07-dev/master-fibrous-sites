@@ -7,7 +7,10 @@ weave-only: false
 user-invocable: true
 ---
 
-# Master Fibrous Sites
+> **Headless or Starter run?** Jump to "What a run must produce, by scope" first. Skip Weave routing, Luna/Eye calibration, Flow operator, Asset Studio and Glow-up unless that stage actually runs.
+
+
+# Fibrous Sites
 
 Input: whatever the user typed after `/master-fibrous-sites` (`$ARGUMENTS`).
 Project root: use the workspace or project folder selected by the user, or create a new site in a location they pick. Never push or deploy without authorization.
@@ -48,7 +51,7 @@ This skill is the director. It brings in specialist skills at the stage that nee
 | 5 Verify | built-in gate, `impeccable` audit, `a11y-audit` when installed |
 | 6 Polish (optional, asked once) | `/site-glow-up`, which itself runs design, de-AI, art, motion, copy and critique phases |
 
-Loading rule: the 3-skill cap in Section 1 applies **per worker**, not per run. Give each stage's worker the 3 that fit that stage (one stack, one design direction, one cross-cutting or animation skill). Animation choice: CSS for restrained motion, `animejs` for small text/SVG sequences, `gsap-*` for scroll choreography and complex timelines, and `motion-pass` as the shared motion language and reduced-motion contract over whichever library is chosen. If two skills disagree, the Aesthetic Anchor wins.
+Loading rule: the 3-skill cap in Section 1 applies **per worker**, not per run. Give each stage's worker the 3 that fit that stage (one stack, one design direction, one cross-cutting or animation skill). Animation choice: CSS for restrained motion and `gsap-*` for scroll choreography and complex timelines, and `motion-pass` as the shared motion language and reduced-motion contract over it. Consult `animejs` only for library-selection advice; never ship a second engine. If two skills disagree, the Aesthetic Anchor wins.
 
 Optional polish stage: after the gate passes (or with the `polish` flag) ask once: "Want a polish pass? It runs the full site-glow-up pipeline with design and visual critique." On yes, hand the finished site to `/site-glow-up` (Step G here is the same pipeline); on no, finish at Step 7.
 
@@ -64,11 +67,11 @@ Every build or revision follows five phases. The full rules, code patterns and g
 | 2 Component sourcing (21st.dev) | Search 21st for complex primitives, and build the signature and hero pieces yourself. **Every pulled component is remapped to project tokens** (colour, type, spacing, radius, motion, copy) and grep-checked before merge. | `shadcn`, 21st MCP when configured |
 | 3 Motion and scroll (GSAP) | `useGSAP` with scope, `gsap.matchMedia` for breakpoints and reduced motion, a numeric scrub, pin wrappers with `anticipatePin` and `invalidateOnRefresh`, SplitText `autoSplit` with `onSplit` returning the tween, automatic revert on unmount. GSAP is the only engine. | `gsap-react`, `gsap-scrolltrigger`, `gsap-plugins`, `motion-pass` |
 | 4 3D, WebGL and shaders | Only when tied to the brand story; no generic floating crystals. ThreeUI for catalog effects, R3F or Three.js for bespoke scenes. DPR capped at 2, dispose everything, poster fallback on mobile or reduced motion, lazy-loaded after the LCP. | `react-three-fiber`, `threejs-webgl`, `web3d-integration-patterns` |
-| 5 Visual finish gate | Local browser at 1440, 820 and 390 (plus 320 for overflow): margin symmetry, nav readable on scroll, no unstyled or broken sections, no clipped text, identical theme tokens on every route. Run `scripts/finish_gate.mjs`, then put the evidence in `QUALITY_EVIDENCE.json`. | `playwright-cli`, `webapp-testing`, built-in browser |
+| 5 Visual finish gate | Local browser at 1440, 820 and 390 (plus 320 for overflow): margin symmetry, nav readable on scroll, no unstyled or broken sections, no clipped text, identical theme tokens on every route. Run `scripts/finish_gate.mjs`; Studio and above also record the evidence in `QUALITY_EVIDENCE.json`. | `playwright-cli`, `webapp-testing`, built-in browser |
 
-Precedence: owner and project instructions > Aesthetic Anchor > five-phase layer > companion skills. Phase 5 runs before every "done" and before each section is shown for approval.
+Precedence: owner and project instructions > Aesthetic Anchor > five-phase layer > companion skills. Phase 5 runs before every "done" and before each section is shown for approval. In an unattended or headless run, nobody approves: record each decision in `DESIGN.md` and keep going.
 
-**What a run must produce, by scope.** Required files are the only ones a run must create. Everything else in this file is used only when its stage actually runs.
+**Read this table first, before the rest of this file.** **What a run must produce, by scope.** Required files are the only ones a run must create. Everything else in this file is used only when its stage actually runs.
 
 | Scope | Required | Only when that stage runs |
 |---|---|---|
@@ -103,7 +106,7 @@ Build the requested signature interaction before expanding the page. Record the 
 
 Inspect a runnable hero proof before building the surrounding site. Capture a desktop sequence before and after navigating, plus mobile and reduced-motion states. Review whether the product actually carries the composition, whether neighbouring products communicate the rotary path, and whether transitions remain readable and controllable. For other briefs, derive equally specific acceptance observations from their defining interaction. Fix material issues before expansion. This is an internal working check within existing authorization, not an additional user approval step.
 
-Run `audit_artifact.py` from this skill's scripts on the static site or framework output, and fix missing assets/internal links. Run the production build and real browser interactions, keyboard/focus and reduced-motion checks. Before completion save `<site-root>/QUALITY_EVIDENCE.json`, the same evidence contract consumed by Weave's runtime gate (all paths relative to the site root):
+Studio and above (Starter skips this whole block and uses the table above): run `audit_artifact.py` from this skill's scripts on the static site or framework output, and fix missing assets/internal links. Run the production build and real browser interactions, keyboard/focus and reduced-motion checks. Before completion save `<site-root>/QUALITY_EVIDENCE.json`, the same evidence contract consumed by Weave's runtime gate (all paths relative to the site root):
 
 ```json
 {
@@ -150,7 +153,7 @@ Keep spend proportionate to the user's budget while meeting the chosen quality b
 - Use absolute paths for output contracts. Keep per-site research under `<project-root>/_research/<site-slug>/`, or use the existing portfolio convention when applicable. A shell printing "environment verified" proves only that shell command ran; it does not verify vision, generation, browser, or Lighthouse.
 - Capability values start as `unknown`; an advertised model/tool is not a working capability. Each capability in `capabilities.json` is an object with `status` (`unknown`, `unavailable`, `verified`), `model` when relevant, and `evidence` (workspace-relative paths to real tool logs or generated outputs). `verified` also requires `tested_at` in ISO UTC. Preserve real command output in those evidence files. Do not invent timestamps, calibration scores, assets or test results. A JSON boolean or claimed score without a test artifact is invalid.
 - Probe only capabilities needed for the selected build. Optional generation, Flow or Eye calibration must not block an otherwise testable site. If no calibrated Eye is available, label visual scoring uncalibrated and keep objective browser checks separate. Never automatically mark a fallback Eye calibrated. Real browser testing and a production build (where applicable) remain required. Report unavailable benchmark or Lighthouse results as unverified, never pass.
-- Before build and at finish, run `python "<master-fibrous-sites>/scripts/validate_run.py" "<project-root>" "<site-slug>" --stage prebuild|final` where the output follows this skill's project/research layout. Resolve the script relative to this SKILL.md; do not assume a particular user's home directory. Fix invalid contracts. The validator checks evidence structure and artifacts, not artistic quality or the truth of fabricated evidence; the orchestrator still inspects actual tool results.
+- Studio and above only: before build and at finish, run `python "<master-fibrous-sites>/scripts/validate_run.py" "<project-root>" "<site-slug>" --stage prebuild|final` where the output follows this skill's project/research layout. Resolve the script relative to this SKILL.md; do not assume a particular user's home directory. Fix invalid contracts. The validator checks evidence structure and artifacts, not artistic quality or the truth of fabricated evidence; the orchestrator still inspects actual tool results.
 
 ## 21st.dev component discovery
 
@@ -225,7 +228,7 @@ For browser-operated generators, obtain the required run consent and a concrete 
 ### Step 4b: Design Directions & Plan (`sonnet-5.5` + `opus-5.5` low, after 3 and 4)
 Use the strongest connected design reasoning model appropriate to the tier to draft Part A from `research.md` and `concept.md`. Present three directions for Starter and three to five for larger tiers, each in plain language with a recommendation. Offer two or three coherent palette choices for each, with swatches/hex values and contrast checks. Show the directions and optional preview images to the user before Part B. Write Part B only after the user chooses, blends directions, or delegates the choice. Record the selected concept and palette and use them consistently. A second model may critique taste-critical work when it has verified visual access and the budget supports it.
 Choose at most three relevant installed skills for a build worker from design direction, implementation stack and cross-cutting concerns. `de-ai-copy`, `de-ai-design`, `site-glow-up` and `anti-ai-glowup` can run as separate review/polish passes rather than all loading into the build worker. Choose animation only when the concept needs it: CSS for restrained motion, Anime.js for small text/SVG sequences, GSAP/ScrollTrigger for complex scroll choreography, and 3D libraries only when 3D is central. State the choice in Part B and the README. Choose fonts and colors for this specific brand rather than enforcing a universal palette or banning one.
-- **Part A:** options differ in a brand-specific visual direction (any style names are optional vocabulary, never a prescribed template), palette (hex + WCAG ratios), type pairing, signature interaction. Each: name, pitch, anchor, palette, type, signature interaction, appeal, risk. Then a **Recommendation** (one, two, or explicit mix) tied to the research.
+- **Part A:** options differ in a brand-specific visual direction (any style names are optional vocabulary, never a prescribed template), palette (hex + WCAG ratios; in a delegated headless run, record ratios only for the chosen palette in `DESIGN.md`), type pairing, signature interaction. Each: name, pitch, anchor, palette, type, signature interaction, appeal, risk. Then a **Recommendation** (one, two, or explicit mix) tied to the research.
 - **Part B (recommended direction):** locked Anchor and why, tokens (colour, type scale, fluid spacing, grid), section-by-section blueprint, **Signature Interaction Motion Spec** (easing, durations, 60fps guardrails, `prefers-reduced-motion` and 390px fallbacks), image/video art direction, and an **"AI-Slop Traps vs. Our Bespoke Counter-Moves"** table.
 
 ### Step 4c: Assets

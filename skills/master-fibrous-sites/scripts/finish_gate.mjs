@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Phase 5 visual finish gate (fibrous-sites). Needs: npm i -D playwright && npx playwright install chromium
+// Phase 5 visual finish gate (master-fibrous-sites). Needs: npm i -D playwright && npx playwright install chromium
 // Usage: node finish_gate.mjs <url> [<url> ...] [--wrap=".wrap"] [--section="section"] [--nav="nav"]
 //        [--tokens="--color-ink,--color-paper"] [--out=evidence] [--allow-mobile-canvas]
 // Exit code 0 = GATE: PASS, 1 = GATE: OPEN, 2 = GATE: ERROR (checks did not run).
@@ -109,6 +109,7 @@ for (const url of urls) {
       await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(200);
       await p.screenshot({ path: `${OUT}/${slug}-${name}.png` });
     }
+    if (name === '320') { await p.evaluate(() => scrollTo(0, 0)); await p.screenshot({ path: `${OUT}/${slug}-320.png` }); }
     await ctx.close();
   }
   // reduced motion: content must be visible and canvases replaced
