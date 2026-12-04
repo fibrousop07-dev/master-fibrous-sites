@@ -29,6 +29,31 @@ Say no to both and you get just this skill. Pass `--all` (or `-All` on Windows) 
 
 Restart Claude Code and run `/master-fibrous-sites a short description of the business`.
 
+## How it builds
+
+Every build runs five phases. The details are in `skills/master-fibrous-sites/references/five-phase-craft.md`.
+
+1. **Direction and anti-slop rules.** Equal margins, one idea per screen, a fluid type scale, design tokens, and a list of banned template patterns, adapted from [Taste Skill](https://github.com/Leonxlnx/taste-skill).
+2. **Component sourcing from [21st.dev](https://21st.dev).** Search for complex standard pieces and build the signature ones. Every pulled component is remapped to the project's colours, fonts and spacing before it is merged.
+3. **GSAP motion.** `useGSAP`, ScrollTrigger scrub and pin, SplitText reveals, cleanup on unmount, and a reduced-motion state for every sequence.
+4. **3D only when it serves the brand.** [ThreeUI](https://threeui.com) or React Three Fiber, with the pixel ratio capped at 2, full disposal, and a poster fallback on mobile.
+5. **Visual finish gate.** A browser check at 1440, 820 and 390px for margins, nav readability, clipped text, broken sections and consistent tokens.
+
+## Optional tools
+
+None of these are required. The skill works without them and uses them when they're set up.
+
+```bash
+# 21st.dev MCP: create a key at https://21st.dev/mcp, then paste it into the config this writes
+npx @21st-dev/cli@latest init --client claude --write
+
+# Taste Skill
+npx skills add https://github.com/Leonxlnx/taste-skill --skill "design-taste-frontend"
+
+# ThreeUI, per project
+npm i @designcodeio/threeui three @react-three/fiber @react-three/drei
+```
+
 ## Notes
 
 The build stage also uses `impeccable` and `animejs` if they're installed. Those belong to other authors, so grab them from their own repos.
