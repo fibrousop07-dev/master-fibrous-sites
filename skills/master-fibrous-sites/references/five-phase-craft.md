@@ -157,10 +157,19 @@ node "<skill-dir>/scripts/finish_gate.mjs" http://localhost:5173/ http://localho
 
 It runs checks 1–6 at every viewport for every route, saves the screenshots, and exits 0 for `GATE: PASS`, 1 for `GATE: OPEN` or 2 for `GATE: ERROR`.
 - `--wrap` must be the full-width content container of each section, not a left column inside a split layout. A site with no shared wrapper is already a Phase 1 deviation.
+- `--nav` must be the element that holds the primary navigation links, such as `header nav` or `.site-nav`. Point it at the bar the visitor sees at the top, not a footer or a skip link. The default is the first `<nav>` on the page.
+- The checker also measures text contrast for every visible text element (4.5:1, or 3:1 for large text) and fails a nav whose links wrap to a second row or grow taller than 96px on mobile. Fix the colour or collapse the links behind a menu button; don't waive these.
 - Start any backend the page calls first, otherwise its API errors count as failures.
 - A canvas that is meant to stay live on mobile needs `data-allow-mobile`.
 
 The script can't judge taste, the dispose check (7) or pinned-section jumps. Do those yourself in the built-in browser pane (`preview_start`) or with Playwright.
+
+**Written screenshot review (mandatory, goes in `REPORT.md`).** Open the 1440 and 390 screenshots of every page and answer each point in a sentence. A `GATE: PASS` without this review is not finished. Test builds passed the script while failing these:
+- Does each page's main button match that page's purpose? A classes page leads with booking a class, not with a commission enquiry.
+- Is any fact stated that the brief didn't give, such as times, durations, materials, "dishwasher safe" or group sizes? Replace it with a marked placeholder.
+- Is the layout a generic template, such as every section centred, identical card rows or three placeholder boxes in a row? Phase 1 bans these, so restructure at least the hero and one more section.
+- Does the hero carry the brand (a drawing, product, type treatment or photo spot with a clear role), or is it just a headline?
+- Does every placeholder look intentional, labelled in `ASSETS.md` and sized like the final asset, without dominating the screen on mobile?
 
 **Viewports:** 1440×900, 820×1180 and 390×844. Also check 320px for overflow only.
 

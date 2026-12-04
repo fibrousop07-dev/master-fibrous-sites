@@ -33,7 +33,7 @@ for (const url of urls) {
     p.on('response', r => r.status() >= 400 && bad.push(`${r.status()} ${r.url()}`));
     await p.goto(url, { waitUntil: 'networkidle' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(1200);
     const F = (ok, msg) => { if (!ok) fails.push(`[${slug} ${name}] ${msg}`); };
-    const r = await p.evaluate(({ WRAP, SECTION, TOKENS }) => {
+    const r = await p.evaluate(({ WRAP, SECTION, TOKENS, NAV }) => {
       const W = innerWidth, o = {};
       o.hscroll = document.documentElement.scrollWidth > W;
       o.edges = [...document.querySelectorAll(WRAP)].filter(e => e.offsetParent).map(e => { const b = e.getBoundingClientRect(), cs = getComputedStyle(e); return [Math.round(b.left + parseFloat(cs.paddingLeft)), Math.round(W - b.right + parseFloat(cs.paddingRight))]; });
@@ -45,8 +45,29 @@ for (const url of urls) {
       o.missingTokens = TOKENS.filter(k => !cs.getPropertyValue(k).trim());
       o.inlineColour = [...document.querySelectorAll('[style]')].filter(e => /(^|;)\s*(color|background(-color)?|border-color)\s*:\s*(#|rgb|hsl)/i.test(e.getAttribute('style'))).length;
       o.canvases = [...document.querySelectorAll('canvas')].filter(c => c.offsetParent && c.clientWidth).map(c => ({ ratio: +(c.width / c.clientWidth).toFixed(2), mobileOk: c.hasAttribute('data-allow-mobile') }));
+      // text contrast: every visible element with its own text node
+      const parse = c => { const m = (c.match(/[\d.]+/g) || [0, 0, 0]).map(Number); return { rgb: m.slice(0, 3), a: m.length > 3 ? m[3] : 1 }; };
+      const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+      const bgOf = e => { for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x); if (s.backgroundImage !== 'none') return null; const c = parse(s.backgroundColor); if (c.a >= .9) return c.rgb; } return [255, 255, 255]; };
+      o.lowContrast = [];
+      for (const e of document.querySelectorAll('body *')) {
+        if (!e.offsetParent || ['SCRIPT', 'STYLE', 'SVG', 'svg', 'CANVAS'].includes(e.tagName)) continue;
+        if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 1)) continue;
+        const s = getComputedStyle(e); if (+s.opacity < .5 || s.visibility === 'hidden') continue;
+        const bg = bgOf(e); if (!bg) continue;
+        const fg = parse(s.color); const [hi, lo] = [lum(fg.rgb), lum(bg)].sort((p, q) => q - p); const ratio = (hi + .05) / (lo + .05);
+        const size = parseFloat(s.fontSize), large = size >= 24 || (size >= 18.66 && +s.fontWeight >= 700);
+        if (ratio < (large ? 3 : 4.5) - 0.05) o.lowContrast.push(`"${e.textContent.trim().slice(0, 28)}" ${ratio.toFixed(2)}:1`);
+      }
+      // nav: links must sit on one row (or be collapsed behind a toggle)
+      const nav = document.querySelector(NAV);
+      if (nav) { const links = [...nav.querySelectorAll('a')].filter(a => a.offsetParent && a.getBoundingClientRect().width);
+        const boxes = links.map(a => a.getBoundingClientRect()).sort((p, q) => p.top - q.top);
+        let rows = 0, rowTop = -Infinity;
+        for (const r of boxes) { if (r.top - rowTop > Math.min(r.height, 24) * 0.5) { rows++; rowTop = r.top; } }
+        o.navRows = rows; o.navHeight = Math.round(nav.getBoundingClientRect().height); }
       return o;
-    }, { WRAP, SECTION, TOKENS });
+    }, { WRAP, SECTION, TOKENS, NAV });
     F(!r.hscroll, 'horizontal scroll');
     if (name !== '320') {
       F(r.edges.length > 0, `no visible ${WRAP} found; pass --wrap`);
@@ -57,6 +78,8 @@ for (const url of urls) {
       F(!errs.length, 'console errors: ' + errs.join(' ; ').slice(0, 200));
       F(!bad.length, 'failed requests: ' + bad.join(', ').slice(0, 200));
       F(!r.missingTokens.length, 'undefined tokens: ' + r.missingTokens.join(', '));
+      F(!r.lowContrast.length, `low text contrast (${r.lowContrast.length}): ` + r.lowContrast.slice(0, 5).join(' | '));
+      if (r.navRows !== undefined) F(r.navRows <= 1 && r.navHeight <= (w < 820 ? 96 : 120), `nav wraps or is too tall (${r.navRows} rows, ${r.navHeight}px); collapse it behind a menu button`);
       F(!r.inlineColour, `${r.inlineColour} inline colour literal(s); use tokens`);
       r.canvases.forEach((c, i) => {
         F(c.ratio <= 2.01, `canvas[${i}] DPR not capped (ratio ${c.ratio})`);

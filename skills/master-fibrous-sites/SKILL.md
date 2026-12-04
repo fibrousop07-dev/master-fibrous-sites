@@ -68,6 +68,17 @@ Every build or revision follows five phases. The full rules, code patterns and g
 
 Precedence: owner and project instructions > Aesthetic Anchor > five-phase layer > companion skills. Phase 5 runs before every "done" and before each section is shown for approval.
 
+**What a run must produce, by scope.** Required files are the only ones a run must create. Everything else in this file is used only when its stage actually runs.
+
+| Scope | Required | Only when that stage runs |
+|---|---|---|
+| Starter / static, no generated media, unattended or headless | `DESIGN.md` (concept, palette, tokens and why), `ASSETS.md` (every placeholder and real-photo spot), `REPORT.md` (phases done, `finish_gate.mjs` verdict verbatim, written screenshot review, skips with reasons), `finish_gate.mjs` at `GATE: PASS` | research notes, `capabilities.json`, `QUALITY_EVIDENCE.json`, `validate_run.py` |
+| Studio and above, or any run using paid generation or delegated models | everything in the row above, plus `_research/<site-slug>/` research, `capabilities.json`, `QUALITY_EVIDENCE.json`, `validate_run.py --stage final` | the legacy Eye scoring (Median and Best-in-Set) in `references/legacy-routing-and-tiers.md`, which applies only when a calibrated Eye model is verified |
+
+If the runtime stops the run early (request budget, quota or timeout), `REPORT.md` says so. Unfinished checks are listed as not run, never as passed.
+
+Shell: use whichever shell the host provides. The commands in the references are POSIX (Git Bash, macOS, Linux); in PowerShell, chain them with `;` and check `$?` instead of `&&`.
+
 ---
 
 ## Design quality contract (overrides document-first stage ordering)
@@ -135,7 +146,7 @@ Keep spend proportionate to the user's budget while meeting the chosen quality b
 - Work in the project the user selected. Resolve the site root from the brief, active workspace or an explicit path; create a dedicated site folder if needed. The legacy Fibrous portfolio is used only when the user selects it. Read project instructions and the brief when present. User-delegated creative freedom overrides direction-selection checkpoints but does not waive paid-generation consent or cleanup approval.
 - The configured main model must be capable of coordinating this workflow; do not silently use a default fast model just because it is selected in a new session. Resolve routed role names against connected provider model IDs. Use exact runtime IDs, not guessed provider/version names. Skill-prescribed model/effort settings count as explicit routing instructions. Every delegated stage passes both fields; log any unavailable preference and the actual fallback.
 - Todo tracking is optional: use roughly 3 outcome milestones (direction, finished site, verification/fixes), not one item per pipeline stage, document, file read or command. Batch status changes with real work; never spend a turn merely announcing or rewriting the plan. Contract files remain workflow inputs, not extra todo tasks. Keep file-write tool payloads small enough for the output budget; split large documents and site files instead of emitting a giant batch.
-- On Windows use native PowerShell commands or dedicated file tools. Do not use Unix `cat`, `head`, `/dev/null`, shell separator banners, or bundled shell mutations for routine inspection. Keep mechanical preflight short: check known instruction paths and required tools, record missing helpers, then continue; do not recursively enumerate the entire workspace. The orchestrator may do trivial preflight inline.
+- For routine inspection, prefer the host's dedicated file tools to shell output, and match the shell the host actually provides (PowerShell or Git Bash on Windows). Don't mix syntaxes in one command, and avoid shell separator banners and bundled mutations. Keep mechanical preflight short: check known instruction paths and required tools, record missing helpers, then continue; do not recursively enumerate the entire workspace. The orchestrator may do trivial preflight inline.
 - Use absolute paths for output contracts. Keep per-site research under `<project-root>/_research/<site-slug>/`, or use the existing portfolio convention when applicable. A shell printing "environment verified" proves only that shell command ran; it does not verify vision, generation, browser, or Lighthouse.
 - Capability values start as `unknown`; an advertised model/tool is not a working capability. Each capability in `capabilities.json` is an object with `status` (`unknown`, `unavailable`, `verified`), `model` when relevant, and `evidence` (workspace-relative paths to real tool logs or generated outputs). `verified` also requires `tested_at` in ISO UTC. Preserve real command output in those evidence files. Do not invent timestamps, calibration scores, assets or test results. A JSON boolean or claimed score without a test artifact is invalid.
 - Probe only capabilities needed for the selected build. Optional generation, Flow or Eye calibration must not block an otherwise testable site. If no calibrated Eye is available, label visual scoring uncalibrated and keep objective browser checks separate. Never automatically mark a fallback Eye calibrated. Real browser testing and a production build (where applicable) remain required. Report unavailable benchmark or Lighthouse results as unverified, never pass.
